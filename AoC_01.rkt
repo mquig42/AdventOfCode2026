@@ -9,13 +9,10 @@
   (map string->number (file->lines filename)))
 
 (define (frequency-count lst)
-  (define (iter ht lst)
-    (if (null? lst) (hash->list ht)
-        (iter (hash-set ht
-                        (car lst)
-                        (+ 1 (hash-ref ht (car lst) 0)))
-              (cdr lst))))
-  (iter (make-immutable-hash) lst))
+  (hash->list
+   (foldl (λ (n acc) (hash-set acc n (+ 1 (hash-ref acc n 0))))
+          (make-immutable-hash)
+          lst)))
 
 (take (sort (frequency-count (read-input "Input01.txt"))
             (λ (a b) (> (cdr a) (cdr b))))
