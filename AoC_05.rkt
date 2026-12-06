@@ -1,0 +1,27 @@
+;;;AoC_05.rkt
+;;;2025-12-05
+;;;Mike Quigley
+#lang racket
+
+;;Convert decimal to octal
+(define (dec->oct n)
+  (define (iter n stack acc)
+    (cond ((and (= n 0) (null? stack)) acc)
+          ((= n 0) (iter n (cdr stack) (+ (* acc 10) (car stack))))
+          (else (iter (quotient n 8) (cons (modulo n 8) stack) acc))))
+  (iter n null 0))
+
+;;Given a string representing a button, generate a corresponding function
+;;All functions take one parameter, the current value on the screen
+(define (button-function button)
+  (cond ((string=? "bksp" button)
+         (λ (x) (quotient x 10)))
+        ((string=? "oct" button) dec->oct)
+        (else
+         (λ (x) x))))
+
+;;Basic input parser, extracts relevant substrings
+;;Can probably do this with one regex operation, rather than split and regex
+(define (parse-input str)
+  (map (λ (x) (string-trim x #rx"\\s|\\[|\\]"))
+       (string-split str)))
