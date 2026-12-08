@@ -11,17 +11,31 @@
           (else (iter (quotient n 8) (cons (modulo n 8) stack) acc))))
   (iter n null 0))
 
+(define (replace-digit n from to)
+  (string->number (string-replace (number->string n) from to)))
+
 ;;Given a string representing a button, generate a corresponding function
 ;;All functions take one parameter, the current value on the screen
 (define (button-function button)
   (cond ((string=? "bksp" button)
          (λ (x) (quotient x 10)))
         ((string=? "oct" button) dec->oct)
+        ((string-contains? button "->")
+         (let ((digits (string-split button "->")))
+           (λ (x) (replace-digit x (first digits) (second digits)))))
+        ((string-contains? button "/")
+         (λ (x) (quotient x (string->number (substring button 1)))))
+        ((string-contains? button "*")
+         (λ (x) (* x (string->number (substring button 1)))))
         (else
-         (λ (x) x))))
+         (λ (x) (+ (* x 10) (string->number button))))))
 
 ;;Basic input parser, extracts relevant substrings
 ;;Can probably do this with one regex operation, rather than split and regex
 (define (parse-input str)
   (map (λ (x) (string-trim x #rx"\\s|\\[|\\]"))
        (string-split str)))
+
+(define buttons
+  (map button-function
+       (parse-input (string-trim (file->string "Test05.txt")))))
