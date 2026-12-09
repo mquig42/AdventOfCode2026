@@ -36,6 +36,15 @@
   (map (λ (x) (string-trim x #rx"\\s|\\[|\\]"))
        (string-split str)))
 
+(define (find-all-numbers n depth)
+  (if (= depth 0) (set n)
+      (foldl set-union
+             (set)
+             (map (λ (x) (find-all-numbers (x n) (- depth 1))) buttons))))
+
 (define buttons
   (map button-function
-       (parse-input (string-trim (file->string "Test05.txt")))))
+       (parse-input (string-trim (file->string "Input05.txt")))))
+
+(display "Part 1: ")
+(foldl + 0 (set->list (find-all-numbers 0 3)))
