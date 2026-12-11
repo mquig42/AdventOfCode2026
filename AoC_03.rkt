@@ -39,5 +39,37 @@
   (foldl + 0
          (map (λ (x) (count-square forest x)) (set->list forest))))
 
+;;Returns true if coord a is the top-left and b the top-right corners of a
+;;square, which can be rotated clockwise  by angle a, 0 <= a < 90
+(define (diagonal-square? forest a b)
+  (let ((rd (- (row b) (row a)))
+        (cd (- (col b) (col a))))
+    (cond ((or (< rd 0) (<= cd 0))
+           false)
+          ((not (set-member? forest (make-coord (+ (row b) cd)
+                                                (- (col b) rd))))
+           false)
+          ((not (set-member? forest (make-coord (+ (row a) cd)
+                                                (- (col a) rd))))
+           false)
+          (else true))))
+
+;;Iterate through every pair of coords and count the number where
+;;diagonal-square? is true
+(define (count-diagonal-squares forest)
+  (let ((fl (set->list forest)))
+    (define (iter-i lst acc)
+      (define (iter-j a lst acc)
+        (cond ((null? lst) acc)
+              ((diagonal-square? forest a (car lst))
+               (iter-j a (cdr lst) (+ acc 1)))
+              (else
+               (iter-j a (cdr lst) acc))))
+      (if (null? lst) acc
+          (iter-i (cdr lst) (+ acc (iter-j (car lst) fl 0)))))
+    (iter-i fl 0)))
+
 (display "Part 1: ")
 (count-all-squares (read-input "Input03.txt"))
+(display "Part 2: ")
+(count-diagonal-squares (read-input "Input03.txt"))
