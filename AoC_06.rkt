@@ -5,6 +5,12 @@
 ;;;The first part of this, at least, seems like it needs a function for finding
 ;;;distance between 2 points in a graph. For data structures, how about a
 ;;;representing all connections in the graph using a hashmap of sets
+;;;Part 1: Took a while to get my BFS working fast enough. Had to use data/queue
+;;;which is mutable and requires a more imperative coding style.
+;;;Part 2: Going to cheat. Instead of finding coordinates of every point,
+;;;try to triangulate from the 3 known ones. First, get the distances from 1, 2,
+;;;and 3 to 2026. Generate sets of all points at that distance from the known
+;;;coords, and there should be one coord in all 3 sets
 #lang racket
 (require data/queue)
 
@@ -51,17 +57,18 @@
     (enqueue! q (cons a 1))
     (iter (set) q)))
 
-;;Find centre of graph
-;;This is slow. Suggestions for speedup:
-;;Instead of using filter, return as soon as a solution is found
-;;Improve my BFS. Using a linked list as a queue is inefficient.
-;;Also, test for goal before entering a value into the queue instead of after
-;;taking it out. Not sure why reference implementations do it that way. Slow.
-;;Further testing reveals the problem is the BFS. Needs major optimization.
+;;Find centre, which is the point equidistant from all 4 corners
 (define (find-centre graph)
   (let ((corners (find-corners graph)))
-    (filter (λ (x) (= (distance graph x (first corners))
-                      (distance graph x (second corners))
-                      (distance graph x (third corners))
-                      (distance graph x (fourth corners))))
-            (hash-keys graph))))
+    (define (iter lights)
+      (cond ((null? lights) "No solution found")
+            ((= (distance graph (car lights) (first corners))
+                (distance graph (car lights) (second corners))
+                (distance graph (car lights) (third corners))
+                (distance graph (car lights) (fourth corners)))
+             (car lights))
+            (else (iter (cdr lights)))))
+    (iter (hash-keys graph))))
+
+(display "Part 1: ")
+(find-centre (read-input "Input06.txt"))
