@@ -11,8 +11,35 @@
 ;;;try to triangulate from the 3 known ones. First, get the distances from 1, 2,
 ;;;and 3 to 2026. Generate sets of all points at that distance from the known
 ;;;coords, and there should be one coord in all 3 sets
+;;;Update: this cheat strategy works for the test data, but on the full input
+;;;it finds 19 possible solutions
+;;;Maybe it can work if I use more points. Can I identify the exact position of
+;;;one of the corners? Actually, it doesn't have to be a corner. Try everything.
+;;;Update update: My solve-2 function is able to find exact coords for 726 of
+;;;the 1681 lights in my input (43%). Using a couple of those points, I was
+;;;able to find 2026 manually. May come back later to fully automate it.
 #lang racket
 (require data/queue)
+
+;;Coord stuff
+(define (make-coord row col)
+  (cons row col))
+(define (row coord)
+  (car coord))
+(define (col coord)
+  (cdr coord))
+
+;;coord Manhattan distance
+(define (manhattan-dist a b)
+  (+ (abs (- (row a) (row b))) (abs (- (col a) (col b)))))
+
+;;enumerate all coords in a square with sides of length n
+(define (enumerate-square-coords n)
+  (define (iter row col acc)
+    (cond ((= row n) acc)
+          ((= col n) (iter (+ row 1) 0 acc))
+          (else (iter row (+ col 1) (cons (make-coord row col) acc)))))
+  (iter 0 0 null))
 
 ;;Adds a connection between a and b to graph
 (define (connect graph a b)
@@ -69,6 +96,44 @@
              (car lights))
             (else (iter (cdr lights)))))
     (iter (hash-keys graph))))
+
+;;Try to find coordinates of light 2026 based on distances to known points
+(define (solve-2 graph target)
+  (let* ((all-coords (enumerate-square-coords 256))
+         (d1 (distance graph 1 target))
+         (d2 (distance graph 2 target))
+         (d3 (distance graph 3 target))
+         (coords1
+          (filter (λ (x) (= (manhattan-dist x (make-coord 47 30)) d1))
+                  all-coords))
+         (coords2
+          (filter (λ (x) (= (manhattan-dist x (make-coord 29 59)) d2))
+                  all-coords))
+         (coords3
+          (filter (λ (x) (= (manhattan-dist x (make-coord 56 35)) d3))
+                  all-coords)))
+    (set-intersect (list->set coords1)
+                   (list->set coords2)
+                   (list->set coords3))))
+
+;;Modified version for testing, uses coordinates for test data
+(define (solve-2t graph)
+  (let* ((all-coords (enumerate-square-coords 256))
+         (d1 (distance graph 1 7))
+         (d2 (distance graph 2 7))
+         (d3 (distance graph 3 7))
+         (coords1
+          (filter (λ (x) (= (manhattan-dist x (make-coord 11 20)) d1))
+                  all-coords))
+         (coords2
+          (filter (λ (x) (= (manhattan-dist x (make-coord 10 22)) d2))
+                  all-coords))
+         (coords3
+          (filter (λ (x) (= (manhattan-dist x (make-coord 12 20)) d3))
+                  all-coords)))
+    (set-intersect (list->set coords1)
+                   (list->set coords2)
+                   (list->set coords3))))
 
 (display "Part 1: ")
 (find-centre (read-input "Input06.txt"))
