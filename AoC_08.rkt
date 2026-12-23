@@ -7,7 +7,7 @@
 ;;;corresponds to some position in the expanded string. If I could figure out
 ;;;what it is, I could solve part 2 in constant time. Since I couldn't, I
 ;;;decided to use recursion instead. Consider only one round of expansion.
-;;;In the example input:
+;;;In the example input, and using 1-based indexing:
 ;;;char 17 was copied from char 8 in round 5,
 ;;;char 8 was copied from char 2 in round 2
 ;;;char 2 is in the seed (it's d)
