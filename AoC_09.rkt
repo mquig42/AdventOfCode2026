@@ -92,3 +92,63 @@
                (!left? (hash-ref board (neighbour coord 'R) #\#))))
          #\J)
         (else #\.)))
+
+(define (print-board board)
+  (let ((rowmax (row (argmax row (hash-keys board))))
+        (colmax (col (argmax col (hash-keys board)))))
+    (define (iter row col)
+      (cond ((> row rowmax) (void))
+            ((> col colmax)
+             (display "\n")
+             (iter (+ 1 row) 0))
+            (else
+             (display (hash-ref board (make-coord row col)))
+             (iter row (+ 1 col)))))
+    (iter 0 0)))
+
+(define (deduce-board board)
+  (let ((rowmax (row (argmax row (hash-keys board))))
+        (colmax (col (argmax col (hash-keys board)))))
+    (define (iter row col board)
+      (cond ((> row rowmax) board)
+            ((> col colmax)
+             (iter (+ 1 row) 0 board))
+            (else
+             (iter row (+ 1 col)
+                   (hash-set board
+                             (make-coord row col)
+                             (deduce board (make-coord row col)))))))
+    (iter 0 0 board)))
+
+(define (print-time board)
+  (let ((rowmax (row (argmax row (hash-keys board))))
+        (colmax (col (argmax col (hash-keys board)))))
+    (define (base-time trace)
+      (cond ((eq? trace #\|) 2)
+            ((eq? trace #\-) 3)
+            ((eq? trace #\F) 5)
+            ((eq? trace #\7) 7)
+            ((eq? trace #\L) 11)
+            ((eq? trace #\J) 13)
+            (else 0)))
+    (define (trace-time row col)
+      (* (base-time (hash-ref board (make-coord row col)))
+         (+ 1 row (* col 1000))))
+    (define (iter row col acc)
+      (cond ((> row rowmax) acc)
+            ((> col colmax) (iter (+ row 1) 0 acc))
+            (else (iter row (+ col 1) (+ acc (trace-time row col))))))
+    (iter 0 0 0)))
+
+(define (deduce-full-board board)
+  (define (iter board time)
+    (let ((new-time (print-time board)))
+      (if (= time new-time) board
+          (iter (deduce-board board) new-time))))
+  (iter board 0))
+
+(define deduced-board
+  (deduce-full-board (read-input (file->lines "Input09.txt"))))
+
+(display "Part 1: ")
+(print-time deduced-board)
